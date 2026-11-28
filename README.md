@@ -1,0 +1,42 @@
+# Multi-Agenten-Markt – Bertrand-Preiswettbewerb mit LLM-Agenten
+
+WK2616 Multiagentensysteme, THM, WiSe 2026/27 – Thema 4.
+
+**Forschungsfrage:** Welchen Einfluss hat die Länge der beobachtbaren Preishistorie (1 vs. 10 Runden)
+auf das Preisverhalten LLM-basierter Agenten im wiederholten Bertrand-Wettbewerb?
+
+## Setup
+
+```bash
+pip install numpy scipy pytest pyyaml
+ollama pull llama3.1:8b        # lokales LLM, kein externer Dienst
+```
+
+## Ausführen
+
+```bash
+python -m market.benchmarks                  # Nash- und Monopol-Benchmark
+python -m experiments.skeleton               # Walking Skeleton mit Referenzagenten
+python -m experiments.pilot llama3.1:8b 10 12  # LLM-Pilot: Modell, Historie k, Runden
+python -m pytest -q                          # Tests
+```
+
+## Struktur
+
+| Pfad | Inhalt |
+|---|---|
+| `market/demand.py` | Logit-Nachfrage, Absatz, Gewinn |
+| `market/benchmarks.py` | Bertrand-Nash, Monopol, Abweichung, Kollusionsindex |
+| `market/simulation.py` | Markt-Engine, Logging (CSV/JSONL/Meta) |
+| `agents/` | Referenzagenten (`rule_based.py`), LLM-Agent (`llm_agent.py`) |
+| `prompts/` | versionierte Prompts |
+| `experiments/` | Skeleton, Pilot, später Baseline/Vergleich |
+| `results/` | Logs je Lauf |
+| `docs/decisions.md` | Entscheidungsjournal |
+
+## Benchmarks (n=5, c=10, a=20, a0=0, μ=2,5, M=1000)
+
+| | Preis | Gewinn je Firma/Runde |
+|---|---|---|
+| Bertrand-Nash | 13,12 € | 615 € |
+| Monopol | 20,97 € | 1 694 € |

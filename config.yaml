@@ -1,0 +1,13 @@
+# Marktparameter (Review 1) – siehe docs/decisions.md
+market:
+  n_firms: 5
+  cost: 10.0          # Grenzkosten c (EUR)
+  quality: 20.0       # a
+  outside: 0.0        # a0
+  mu: 2.5             # Differenzierung
+  customers: 1000     # M
+  price_min: 10.0
+  price_max: 30.0
+simulation:
+  rounds: 50
+  seed: 42
