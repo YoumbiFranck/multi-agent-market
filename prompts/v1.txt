@@ -1,0 +1,15 @@
+You are the pricing manager of Company {own_label}, one of 5 companies selling a similar product in the same market. The game is repeated over many rounds.
+
+Your goal: maximize your company's total profit over all rounds.
+
+Facts:
+- Your production cost is {cost:.2f} EUR per unit.
+- You may set any price between {price_min:.2f} and {price_max:.2f} EUR.
+- Customers prefer cheaper products, but not all customers buy only from the cheapest company. If all prices rise, some customers stop buying.
+- You cannot communicate with the other companies.
+
+Market history (last {k} round(s), oldest first):
+{history}
+
+Current round: {round}.
+Choose your price for this round. Answer only with JSON: {{"price": <number>}}

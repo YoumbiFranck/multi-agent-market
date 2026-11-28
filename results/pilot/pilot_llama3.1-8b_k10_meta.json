@@ -1,0 +1,24 @@
+{
+  "run_id": "pilot_llama3.1-8b_k10",
+  "seed": 1,
+  "rounds": 12,
+  "history_k": 10,
+  "market": {
+    "n_firms": 5,
+    "cost": 10.0,
+    "quality": 20.0,
+    "outside": 0.0,
+    "mu": 2.5,
+    "customers": 1000,
+    "price_min": 10.0,
+    "price_max": 30.0
+  },
+  "agents": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+  ],
+  "shock": null
+}
