@@ -32,6 +32,7 @@ python -m pytest -q                          # Tests
 | `prompts/` | versionierte Prompts |
 | `experiments/` | Skeleton, Pilot, später Baseline/Vergleich |
 | `results/` | Logs je Lauf |
+| `docs/design.md` | Designdokument: Forschungsfrage, Hypothesen, Modell, Benchmarks, Experimentdesign |
 | `docs/decisions.md` | Entscheidungsjournal |
 
 ## Benchmarks (n=5, c=10, a=20, a0=0, μ=2,5, M=1000)

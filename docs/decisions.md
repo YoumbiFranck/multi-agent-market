@@ -15,3 +15,5 @@
 | D11 | 2026-11-15 | Exogene Abweichung in Runde 40 (Agent E auf Nash-Preis) | Test auf Bestrafung (H3) |
 | D12 | 2026-11-15 | Beobachtungseinheit = Lauf; Mann-Whitney-U + Cliff's δ, Holm-Korrektur | Abhängigkeit innerhalb eines Laufs |
 | D13 | 2026-11-15 | Kollusionsindex nicht auf [0,1] beschnitten | Pilot zeigt Preise unter Nash (Δ < 0) |
+| D14 | 2026-11-28 | Auswertungsfenster: R1–20 Einschwingen, R21–39 für H1/H2, R41–43 vs. R35–39 für H3 | Einschwingphase ausklammern; Fenster vor und nach dem Schock klar getrennt (wie im Walking Skeleton) |
+| D15 | 2026-11-28 | Baseline = k = 1, Vergleich = k = 10 | Baseline mit minimaler Information; Vergleich unterscheidet sich nur im Faktor Historienlänge |
