@@ -24,7 +24,7 @@ def main():
     print(f"Benchmarks: Nash {pn} EUR / Monopol {pm} EUR\n")
     print(f"{'Szenario':14s} {'Preis R21-39':>13s} {'Delta R21-39':>13s} {'Preis R41-43':>13s} {'Preis R50':>10s}")
     for name, agents in scenarios.items():
-        shock = {"round": 40, "agent": 4, "price": pn} if name == "tft_shock" else None
+        shock = {"round": 40, "agent": 4, "rel": 0.15} if name == "tft_shock" else None
         rows = run(agents, m, rounds=50, history_k=1, run_id=name, out_dir=OUT, seed=0, shock=shock)
         all_rows += rows
 

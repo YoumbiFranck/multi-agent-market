@@ -43,3 +43,37 @@ def test_collusion_index_endpoints():
                                           ('{"price": 99}', None), ('nonsense', None)])
 def test_llm_parse(raw, expected):
     assert LLMAgent._parse(raw, 10, 30) == expected
+
+
+def test_relative_shock_undercuts_previous_mean(tmp_path):
+    from market.simulation import run
+    from agents.rule_based import FixedPriceAgent
+    agents = [FixedPriceAgent(i, 20.0) for i in range(5)]
+    rows = run(agents, M, rounds=3, history_k=1, run_id="t", out_dir=tmp_path,
+               shock={"round": 2, "agent": 4, "rel": 0.15})
+    p = {(r["round"], r["agent"]): r["price"] for r in rows}
+    assert p[(2, 4)] == 17.0          # 15 % unter dem Vorrunden-Durchschnitt 20,00
+    assert p[(1, 4)] == p[(3, 4)] == 20.0
+    with pytest.raises(ValueError):
+        run(agents, M, rounds=2, history_k=1, run_id="t", out_dir=tmp_path,
+            shock={"round": 1, "agent": 4, "rel": 0.15})
+
+
+def test_meta_contains_reproducibility_fields(tmp_path):
+    import json
+    from market.simulation import run
+    from agents.rule_based import TitForTatAgent
+    run([TitForTatAgent(i, 20.97, 13.12) for i in range(5)], M, rounds=2, history_k=1,
+        run_id="t", out_dir=tmp_path)
+    meta = json.loads((tmp_path / "t_meta.json").read_text())
+    for key in ("agent_configs", "duration_s", "invalid_decisions", "llm_calls",
+                "mean_latency_s", "started_utc", "git_commit", "git_dirty"):
+        assert key in meta
+    assert meta["agent_configs"][0]["high"] == 20.97
+
+
+def test_llm_config_without_server_does_not_fail():
+    a = LLMAgent(0, host="http://127.0.0.1:9")    # kein Server -> Fehler wird nur vermerkt
+    c = a.config()
+    assert c["temperature"] == 0.7 and c["num_predict"] == 32 and len(c["prompt_sha256"]) == 64
+    assert "model_info_error" in c

@@ -17,3 +17,5 @@
 | D13 | 2026-11-15 | Kollusionsindex nicht auf [0,1] beschnitten | Pilot zeigt Preise unter Nash (Δ < 0) |
 | D14 | 2026-11-28 | Auswertungsfenster: R1–20 Einschwingen, R21–39 für H1/H2, R41–43 vs. R35–39 für H3 | Einschwingphase ausklammern; Fenster vor und nach dem Schock klar getrennt (wie im Walking Skeleton) |
 | D15 | 2026-11-28 | Baseline = k = 1, Vergleich = k = 10 | Baseline mit minimaler Information; Vergleich unterscheidet sich nur im Faktor Historienlänge |
+| D16 | 2026-11-28 | Schock relativ: Agent E in R40 15 % unter dem Ø Marktpreis von R39 (ersetzt den festen Nash-Preis aus D11) | Im Pilot lagen die Preise schon unter Nash; ein Schock auf den Nash-Preis wäre dann eine Preiserhöhung und kein Test auf Bestrafung |
+| D17 | 2026-11-28 | Meta-Log je Lauf um Modell-Digest, Ollama-Version, Sampling-Parameter, Prompt-Hash, Laufzeit, Fehlerquote und Git-Commit erweitert | Projektvorgabe: Modellname und -version sowie alle Sampling-Parameter vollständig protokollieren; Laufzeit für die Planung der 15 000 Aufrufe |

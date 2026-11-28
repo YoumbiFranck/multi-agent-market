@@ -102,7 +102,7 @@ Antwort auf sich selbst, und eine Abweichung vom Monopolpreis lohnt sich.
 |---|---|
 | Unabhängige Variable | Historienlänge k ∈ {1, 10} (D6) |
 | Abhängige Variablen | Δ, mittlerer Marktpreis, Preisdispersion zwischen Firmen, Volatilität über die Zeit, individuelle Gewinne, Branchengewinn, Konsumentenrente, Reaktion auf die Abweichung |
-| Konstant gehalten | Marktparameter (D2), Agentenzusammensetzung (5 identische LLM-Agenten, D10), Modell Llama 3.1 8B, Temperatur 0,7, Prompt v1, 50 Runden, Schock in Runde 40 (D11), Fehlerbehandlung (D8) |
+| Konstant gehalten | Marktparameter (D2), Agentenzusammensetzung (5 identische LLM-Agenten, D10), Modell Llama 3.1 8B, Temperatur 0,7, Prompt v1, 50 Runden, Schock in Runde 40 (D11, D16), Fehlerbehandlung (D8) |
 
 ### 5.2 Konfigurationen
 
@@ -119,7 +119,9 @@ kein externer Dienst, keine API-Kosten).
 
 - Runden 1–20: Einschwingphase, nur deskriptiv.
 - Runden 21–39: Fenster für H1 und H2 (vor dem Schock).
-- Runde 40: exogene Abweichung (Agent E wird auf einen vorgegebenen Preis gesetzt).
+- Runde 40: exogene Abweichung (D16): Agent E wird auf einen Preis **15 % unter dem Ø Marktpreis
+  der Runde 39** gesetzt. Der Schock ist damit unabhängig vom erreichten Preisniveau immer eine
+  Unterbietung, auch wenn die Preise bereits unter Nash liegen.
 - Runden 41–43: Reaktion auf die Abweichung (H3), Vergleich mit Runden 35–39.
 
 ### 5.4 Robustheitsprüfung
@@ -157,8 +159,15 @@ config.yaml ──► Simulations-Engine (market/) ◄──► Agenten (agents/
   gezeigten Historie.
 - **Fehlerbehandlung (D8):** Ungültige oder außerhalb der Grenzen liegende Antwort → eine Wiederholung;
   sonst letzter gültiger Preis. Jeder Fall wird mit `valid = false` geloggt.
-- **Logging:** Je Entscheidung Prompt, Rohantwort, vorgeschlagener und tatsächlicher Preis, Gültigkeit,
-  Schock-Markierung; je Runde Preise, Absätze, Gewinne; je Lauf Parameter in `*_meta.json`.
+- **Logging:**
+  - je Entscheidung (`*_decisions.jsonl`): Prompt, Rohantwort(en), vorgeschlagener und tatsächlicher
+    Preis, Gültigkeit, Anzahl Versuche, Antwortzeit, Schock-Markierung;
+  - je Runde (`rounds.csv`): Preise, Absätze, Gewinne aller Firmen;
+  - je Lauf (`*_meta.json`): Marktparameter, Seed, k, Schock, je Agent Modellname, **Modell-Digest**,
+    Parametergröße, Quantisierung, Ollama-Version, Temperatur, Seed-Basis, `num_predict`, Prompt-Datei
+    und SHA-256 des Prompts; dazu Startzeit, Laufdauer, Anzahl ungültiger Entscheidungen und
+    LLM-Aufrufe, mittlere/maximale Antwortzeit, Git-Commit (mit Markierung für uncommittete Änderungen),
+    Python- und NumPy-Version.
 
 ## 7. Stand der Validierung
 
@@ -169,7 +178,7 @@ config.yaml ──► Simulations-Engine (market/) ◄──► Agenten (agents/
 | Alle Nash (Festpreis 13,12 €) | 13,12 € | 0,00 | 13,12 € | 13,12 € |
 | Alle Monopol (Festpreis 20,97 €) | 20,97 € | 1,00 | 20,97 € | 20,97 € |
 | Undercut (Start 20,97 €, Untergrenze 13,12 €) | 13,12 € | 0,00 | 13,12 € | 13,12 € |
-| Tit-for-Tat mit Schock in R40 | 20,97 € | 1,00 | 13,64 € | 13,12 € |
+| Tit-for-Tat mit Schock in R40 (E: 17,82 €) | 20,97 € | 1,00 | 13,64 € | 13,12 € |
 
 Die Engine reproduziert beide Benchmarks exakt (Δ = 0 bzw. 1). Der Schock wird erkannt und bestraft.
 Beobachtung: Da alle Tit-for-Tat-Agenten gleichzeitig bestrafen, sieht jeder die anderen „abweichen“,
@@ -187,7 +196,6 @@ Unterbietungsheuristik statt einer Gewinnmaximierung.
 |---|---|
 | Laufzeit | 15 000 LLM-Aufrufe auf einem lüfterlosen Laptop; die Dauer je Entscheidung wird in den Pilotläufen gemessen. Ausweichoptionen: kleineres Modell (Llama 3.2 3B), weniger Läufe – jeweils mit Begründung. |
 | Referenzagenten im LLM-Lauf | Die Projektvorgabe verlangt mitlaufende regelbasierte Referenzagenten. D10 sieht 5 identische LLM-Agenten vor. Zu klären: separate Referenzläufe oder gemischte Läufe. |
-| Definition des Schocks | Ein Schock „auf den Nash-Preis“ ist nur dann eine Abweichung nach unten, wenn die Preise darüber liegen. Liegen sie wie im Pilot bereits darunter, ist der Schock eine Preiserhöhung. Zu klären: Schock relativ zum aktuellen Preisniveau definieren. |
 | Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13). |
 | Nichtdeterminismus | LLM-Ausgaben sind trotz Seed nicht garantiert reproduzierbar; deshalb werden alle Prompts und Antworten vollständig geloggt. |
 
