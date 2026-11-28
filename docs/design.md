@@ -185,18 +185,56 @@ Beobachtung: Da alle Tit-for-Tat-Agenten gleichzeitig bestrafen, sieht jeder die
 und der Markt kehrt nicht zum hohen Preis zurück. In der Population wirkt die Regel daher wie
 Grim Trigger.
 
-**Erster LLM-Pilot** (k = 10, 12 Runden, 60 Entscheidungen, alle gültig): Vier Agenten unterbieten sich
-um 0,25–0,50 € pro Runde und liegen ab Runde 5 unter dem Nash-Preis (Runde 12: 10,25–11,25 €).
-Agent E bleibt bei rund 16 €. Ø Preis 13,33 €, Δ = −0,08. Der LLM-Agent folgt offenbar einer
-Unterbietungsheuristik statt einer Gewinnmaximierung.
+**Erster LLM-Pilot** (15.11., k = 10, 12 Runden, 60 Entscheidungen, alle gültig): Vier Agenten
+unterbieten sich um 0,25–0,50 € pro Runde und liegen ab Runde 5 unter dem Nash-Preis.
+
+**Pilotläufe k = 1 vs. k = 10** (28.11., je 50 Runden, Seed 1, Schock in R40, Llama 3.1 8B, Prompt v1,
+`python -m experiments.pilot llama3.1:8b <k> 50 1`):
+
+| | k = 1 | k = 10 |
+|---|---:|---:|
+| Laufzeit (250 Entscheidungen) | 149 s | 518 s |
+| Ø Antwortzeit je Entscheidung | 0,60 s | 2,07 s |
+| Ungültige Entscheidungen (nach Wiederholung) | 0 | 3 |
+| Ø Preis R1–50 | 11,85 € | 12,20 € |
+| Ø Preis R21–39 | 11,16 € | 11,46 € |
+| Δ R21–39 | −0,39 | −0,38 |
+| Preisdispersion zwischen Firmen R21–39 (Ø Std) | 0,71 € | 0,96 € |
+| Volatilität Ø Marktpreis R21–39 (Std) | 0,48 € | 1,10 € |
+| Agenten A–D: Ø R35–39 → Ø R41–43 | 10,89 → 10,62 € | 12,88 → 13,06 € |
+
+Ø Marktpreis je 5 Runden:
+
+| Runden | 1–5 | 6–10 | 11–15 | 16–20 | 21–25 | 26–30 | 31–35 | 36–40 | 41–45 | 46–50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| k = 1 | 14,64 | 13,92 | 12,43 | 11,66 | 11,51 | 11,48 | 10,76 | 10,83 | 10,72 | 10,59 |
+| k = 10 | 14,53 | 12,73 | 11,45 | 10,72 | 10,40 | 10,71 | 11,91 | 13,14 | 13,17 | 13,25 |
+
+Beobachtungen (n = 1 Lauf je Konfiguration, **keine** statistische Aussage möglich):
+
+- In beiden Konfigurationen entsteht ein Preiskampf unter den Nash-Preis (Δ < 0). Bei k = 1 sinken die
+  Preise bis zum Ende auf knapp über die Grenzkosten. Bei k = 10 erholen sie sich ab etwa Runde 30
+  wieder auf das Nash-Niveau (≈ 13 €).
+- Die Reaktion auf den Schock ist in beiden Läufen schwach. Eine Bestrafung ist nicht erkennbar.
+- Die ungültigen Antworten sind keine Formatfehler: Der Agent schlägt 9,75 € vor, also einen Preis
+  **unter den Grenzkosten**. Nach der Wiederholung greift D8 (letzter gültiger Preis).
+- **Reproduzierbarkeit:** Die ersten 12 Runden des neuen k = 10-Laufs sind mit dem Pilot vom 15.11.
+  identisch (60/60 Rohantworten). Bei gleichem Seed, Modell-Digest und Prompt ist das Verhalten auf dieser
+  Maschine reproduzierbar.
+
+**Hochrechnung der Hauptkampagne:** 30 Läufe × 149 s + 30 Läufe × 518 s ≈ **5,6 Stunden** reine Laufzeit
+für 15 000 Entscheidungen (k = 10 dauert wegen des längeren Prompts etwa 3,5-mal so lang). Die Kampagne
+ist mit Llama 3.1 8B lokal machbar, z. B. verteilt auf mehrere Nächte. Eine Reduktion von Läufen,
+Runden oder Modellgröße ist nicht nötig.
 
 ## 8. Offene Punkte und Risiken
 
 | Punkt | Beschreibung |
 |---|---|
-| Laufzeit | 15 000 LLM-Aufrufe auf einem lüfterlosen Laptop; die Dauer je Entscheidung wird in den Pilotläufen gemessen. Ausweichoptionen: kleineres Modell (Llama 3.2 3B), weniger Läufe – jeweils mit Begründung. |
+| Laufzeit | Gemessen ≈ 5,6 h für die Hauptkampagne (Abschnitt 7), dazu die Robustheitsprüfung. Risiko: Drosselung des lüfterlosen Laptops bei langen Läufen. Die Antwortzeiten werden je Lauf geloggt. |
 | Referenzagenten im LLM-Lauf | Die Projektvorgabe verlangt mitlaufende regelbasierte Referenzagenten. D10 sieht 5 identische LLM-Agenten vor. Zu klären: separate Referenzläufe oder gemischte Läufe. |
-| Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13). |
+| Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13); im Pilot in beiden Konfigurationen. |
+| Preise unter Grenzkosten | Der LLM-Agent schlägt teils Preise < c vor; diese werden als ungültig gewertet (D8). Die Häufigkeit wird je Konfiguration berichtet. |
 | Nichtdeterminismus | LLM-Ausgaben sind trotz Seed nicht garantiert reproduzierbar; deshalb werden alle Prompts und Antworten vollständig geloggt. |
 
 ## Literatur

@@ -19,3 +19,4 @@
 | D15 | 2026-11-28 | Baseline = k = 1, Vergleich = k = 10 | Baseline mit minimaler Information; Vergleich unterscheidet sich nur im Faktor Historienlänge |
 | D16 | 2026-11-28 | Schock relativ: Agent E in R40 15 % unter dem Ø Marktpreis von R39 (ersetzt den festen Nash-Preis aus D11) | Im Pilot lagen die Preise schon unter Nash; ein Schock auf den Nash-Preis wäre dann eine Preiserhöhung und kein Test auf Bestrafung |
 | D17 | 2026-11-28 | Meta-Log je Lauf um Modell-Digest, Ollama-Version, Sampling-Parameter, Prompt-Hash, Laufzeit, Fehlerquote und Git-Commit erweitert | Projektvorgabe: Modellname und -version sowie alle Sampling-Parameter vollständig protokollieren; Laufzeit für die Planung der 15 000 Aufrufe |
+| D18 | 2026-11-28 | Hauptkampagne mit Llama 3.1 8B, 30 Läufe × 50 Runden je Konfiguration ohne Reduktion | Pilot: 0,60 s (k = 1) bzw. 2,07 s (k = 10) je Entscheidung → ≈ 5,6 h für 15 000 Entscheidungen, lokal machbar |
