@@ -17,7 +17,7 @@ ollama pull llama3.1:8b        # lokales LLM, kein externer Dienst
 ```bash
 python -m market.benchmarks                  # Nash- und Monopol-Benchmark
 python -m experiments.skeleton               # Walking Skeleton mit Referenzagenten
-python -m experiments.pilot llama3.1:8b 10 12  # LLM-Pilot: Modell, Historie k, Runden
+python -m experiments.pilot llama3.1:8b 10 50 1  # LLM-Pilot: Modell, Historie k, Runden, Seed
 python -m pytest -q                          # Tests
 ```
 
