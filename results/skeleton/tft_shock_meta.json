@@ -1,0 +1,28 @@
+{
+  "run_id": "tft_shock",
+  "seed": 0,
+  "rounds": 50,
+  "history_k": 1,
+  "market": {
+    "n_firms": 5,
+    "cost": 10.0,
+    "quality": 20.0,
+    "outside": 0.0,
+    "mu": 2.5,
+    "customers": 1000,
+    "price_min": 10.0,
+    "price_max": 30.0
+  },
+  "agents": [
+    "tit_for_tat",
+    "tit_for_tat",
+    "tit_for_tat",
+    "tit_for_tat",
+    "tit_for_tat"
+  ],
+  "shock": {
+    "round": 40,
+    "agent": 4,
+    "price": 13.12
+  }
+}

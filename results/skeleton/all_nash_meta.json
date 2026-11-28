@@ -1,0 +1,24 @@
+{
+  "run_id": "all_nash",
+  "seed": 0,
+  "rounds": 50,
+  "history_k": 1,
+  "market": {
+    "n_firms": 5,
+    "cost": 10.0,
+    "quality": 20.0,
+    "outside": 0.0,
+    "mu": 2.5,
+    "customers": 1000,
+    "price_min": 10.0,
+    "price_max": 30.0
+  },
+  "agents": [
+    "fixed",
+    "fixed",
+    "fixed",
+    "fixed",
+    "fixed"
+  ],
+  "shock": null
+}
