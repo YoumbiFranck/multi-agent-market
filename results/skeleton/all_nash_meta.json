@@ -20,5 +20,38 @@
     "fixed",
     "fixed"
   ],
-  "shock": null
+  "agent_configs": [
+    {
+      "id": 0,
+      "price": 13.12
+    },
+    {
+      "id": 1,
+      "price": 13.12
+    },
+    {
+      "id": 2,
+      "price": 13.12
+    },
+    {
+      "id": 3,
+      "price": 13.12
+    },
+    {
+      "id": 4,
+      "price": 13.12
+    }
+  ],
+  "shock": null,
+  "started_utc": "2026-11-28T15:39:32+00:00",
+  "duration_s": 0.0,
+  "decisions": 250,
+  "invalid_decisions": 0,
+  "llm_calls": 0,
+  "mean_latency_s": 0.0,
+  "max_latency_s": 0.0,
+  "git_commit": "d64d8c0",
+  "git_dirty": false,
+  "python": "3.12.4",
+  "numpy": "1.26.4"
 }
