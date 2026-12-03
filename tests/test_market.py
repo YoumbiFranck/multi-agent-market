@@ -77,3 +77,22 @@ def test_llm_config_without_server_does_not_fail():
     c = a.config()
     assert c["temperature"] == 0.7 and c["num_predict"] == 32 and len(c["prompt_sha256"]) == 64
     assert "model_info_error" in c
+
+
+def test_shock_effect_logged_and_ineffective_near_cost(tmp_path):
+    import json
+    from market.simulation import run
+    from agents.rule_based import FixedPriceAgent
+    run([FixedPriceAgent(i, 20.0) for i in range(5)], M, rounds=3, history_k=1, run_id="hi",
+        out_dir=tmp_path, shock={"round": 2, "agent": 4, "rel": 0.15})
+    r = json.loads((tmp_path / "hi_meta.json").read_text())["shock_result"]
+    assert r["effective"] and not r["clipped"] and r["price"] == 17.0 and r["ref_mean"] == 20.0
+    # Pilot k=1: 15 % unter 10,60 = 9,01 -> gekappt auf 10,00, E schlug selbst 10,01 vor
+    run([FixedPriceAgent(i, 10.6) for i in range(4)] + [FixedPriceAgent(4, 10.01)], M, rounds=3,
+        history_k=1, run_id="lo", out_dir=tmp_path, shock={"round": 2, "agent": 4, "rel": 0.15})
+    r = json.loads((tmp_path / "lo_meta.json").read_text())["shock_result"]
+    assert r["clipped"] and not r["effective"] and r["price"] == 10.0
+    assert r["gap_to_proposed"] == 0.01
+    no = run([FixedPriceAgent(i, 20.0) for i in range(5)], M, rounds=2, history_k=1,
+             run_id="no", out_dir=tmp_path)
+    assert no and json.loads((tmp_path / "no_meta.json").read_text())["shock_result"] is None

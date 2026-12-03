@@ -235,6 +235,7 @@ Runden oder Modellgröße ist nicht nötig.
 | Referenzagenten im LLM-Lauf | Die Projektvorgabe verlangt mitlaufende regelbasierte Referenzagenten. D10 sieht 5 identische LLM-Agenten vor. Zu klären: separate Referenzläufe oder gemischte Läufe. |
 | Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13); im Pilot in beiden Konfigurationen. |
 | Preise unter Grenzkosten | Der LLM-Agent schlägt teils Preise < c vor; diese werden als ungültig gewertet (D8). Die Häufigkeit wird je Konfiguration berichtet. |
+| Schock nahe Grenzkosten | Liegt der Ø Preis in R39 unter ≈ 11,76 €, fällt der Schockpreis unter c und wird auf 10 € gekappt (Pilot k = 1). Die Wirkung wird je Lauf in `shock_result` protokolliert; Läufe ohne wirksamen Schock (< 0,50 € unter dem eigenen Vorschlag von E) gehen nicht in H3 ein (D19). Risiko: bei durchgehendem Preiskampf bleiben für H3 zu wenige Läufe. |
 | Nichtdeterminismus | LLM-Ausgaben sind trotz Seed nicht garantiert reproduzierbar; deshalb werden alle Prompts und Antworten vollständig geloggt. |
 
 ## Literatur

@@ -22,6 +22,25 @@ def shock_price(shock: dict, history: list[dict], m: MarketParams) -> float:
     return float(np.clip(round(p, 2), m.price_min, m.price_max))
 
 
+SHOCK_MIN_GAP = 0.50    # € – Mindestabstand fuer einen wirksamen Schock (D19)
+
+
+def shock_effect(shock: dict, history: list[dict], proposed: float, price: float) -> dict:
+    """Wirkung des Schocks (D19): wirksam nur, wenn der erzwungene Preis mindestens
+    SHOCK_MIN_GAP unter dem eigenen Vorschlag des Agenten UND unter dem Ø Marktpreis der Vorrunde
+    liegt. Nahe den Grenzkosten wird der Schockpreis auf price_min gekappt und ist dann oft
+    wirkungslos."""
+    ref = float(np.mean(history[-1]["prices"])) if history else None
+    target = (1 - shock["rel"]) * ref if "rel" in shock else shock["price"]
+    return {"round": shock["round"], "agent": shock["agent"],
+            "ref_mean": round(ref, 4) if ref is not None else None,
+            "target": round(target, 4), "proposed": proposed, "price": price,
+            "clipped": round(target, 2) != price,
+            "gap_to_proposed": round(proposed - price, 2),
+            "effective": bool(proposed - price >= SHOCK_MIN_GAP - 1e-9
+                              and (ref is None or ref - price >= SHOCK_MIN_GAP - 1e-9))}
+
+
 def _git(*args: str) -> str | None:
     try:
         return subprocess.run(["git", *args], capture_output=True, text=True,
@@ -44,6 +63,7 @@ def run(agents, m: MarketParams, rounds: int, history_k: int, run_id: str,
     history: list[dict] = []
     rows: list[dict] = []
     n_invalid = n_calls = 0
+    shock_result = None
     latencies: list[float] = []
     with open(out_dir / f"{run_id}_decisions.jsonl", "w") as log:
         for t in range(1, rounds + 1):
@@ -65,6 +85,7 @@ def run(agents, m: MarketParams, rounds: int, history_k: int, run_id: str,
                 forced = bool(shock and shock["round"] == t and shock["agent"] == a.id)
                 if forced:
                     price = shock_price(shock, history, m)
+                    shock_result = shock_effect(shock, history, round(d.price, 2), price)
                 prices.append(price)
                 log.write(json.dumps({"run_id": run_id, "seed": seed, "round": t, "agent": a.id,
                                       "agent_type": a.name, "history_k": history_k,
@@ -85,6 +106,7 @@ def run(agents, m: MarketParams, rounds: int, history_k: int, run_id: str,
     meta = {"run_id": run_id, "seed": seed, "rounds": rounds, "history_k": history_k,
             "market": asdict(m), "agents": [a.name for a in agents],
             "agent_configs": [a.config() for a in agents], "shock": shock,
+            "shock_result": shock_result,
             "started_utc": started.isoformat(timespec="seconds"),
             "duration_s": round(duration, 2),
             "decisions": n_dec, "invalid_decisions": n_invalid, "llm_calls": n_calls,
