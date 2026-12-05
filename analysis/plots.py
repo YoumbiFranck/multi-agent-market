@@ -1,4 +1,4 @@
-"""Grafiken fuer Review 2/3: Walking Skeleton und LLM-Pilotlaeufe.
+"""Grafiken: Walking Skeleton, LLM-Pilotlaeufe (Review 2/3) und Baseline-Kampagne (Review 4).
 
 Aufruf: python -m analysis.plots   -> results/figures/*.png
 """
@@ -8,8 +8,11 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from market.demand import MarketParams
 from market.benchmarks import compute
+from .metrics import load_runs, run_metrics, mean_price_series
+from .stats import bootstrap_ci, describe
 
 OUT = Path("results/figures")
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]   # feste Reihenfolge, validiert
@@ -127,6 +130,88 @@ def fig_pilot_firms(b, runs):
     plt.close(fig)
 
 
+def fig_baseline_price(b, runs, k=1):
+    series = mean_price_series(runs)                      # (Laeufe, Runden)
+    rounds = np.arange(1, series.shape[1] + 1)
+    mean = series.mean(axis=0)
+    ci = np.array([bootstrap_ci(series[:, t], n_boot=2000) for t in range(series.shape[1])])
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    references(ax, b, 50)
+    ax.axhline(MarketParams().cost, color=TEXT2, lw=0.8)
+    ax.text(0.5, 10.2, "Grenzkosten 10 €", color=TEXT2, fontsize=8)
+    ax.text(40.5, 20.3, "Schock R40", color=TEXT2, fontsize=8)
+    for a, z in ((21, 39),):
+        ax.axvspan(a - 0.5, z + 0.5, color="#f4f4f4", zorder=0)
+        ax.text((a + z) / 2, 21.4, "Messfenster R21–39", color=TEXT2, fontsize=8, ha="center")
+    for row in series:
+        ax.plot(rounds, row, color="#cfcfcf", lw=0.7, zorder=2)
+    ax.fill_between(rounds, ci[:, 0], ci[:, 1], color=SERIES[0], alpha=0.25, lw=0, zorder=3)
+    ax.plot(rounds, mean, color=SERIES[0], lw=2, zorder=4)
+    ax.text(50.8, mean[-1] - 0.6, f"Mittel\n{len(runs)} Läufe", color=TEXT, fontsize=8,
+            fontweight="bold", va="center")
+    ax.set_xlim(0, 50)
+    ax.set_ylim(9.5, 22)
+    ax.set_xlabel("Runde")
+    ax.set_ylabel("Ø Marktpreis (€)")
+    ax.set_title(f"Baseline k = {k}: Ø Marktpreis je Runde, {len(runs)} Läufe "
+                 "(grau: einzelne Läufe, Band: 95-%-KI)")
+    fig.savefig(OUT / f"baseline_k{k}_mean_price.png")
+    plt.close(fig)
+
+
+def _strip(ax, values, y, color, filled=True, seed=0):
+    jitter = np.random.default_rng(seed).uniform(-0.12, 0.12, len(values))
+    ax.scatter(values, y + jitter, s=36, zorder=3, linewidths=1.2,
+               facecolors=color if filled else "none", edgecolors=color if filled else TEXT2)
+
+
+def _mean_ci(ax, values, y):
+    d = describe(values)
+    ax.errorbar(d["mean"], y - 0.32, xerr=[[d["mean"] - d["ci_low"]], [d["ci_high"] - d["mean"]]],
+                fmt="o", color=TEXT, ms=6, capsize=4, lw=1.5, zorder=4)
+    ax.text(d["ci_high"] + 0.02 * (ax.get_xlim()[1] - ax.get_xlim()[0]), y - 0.32,
+            f"Ø {d['mean']:+.2f} [{d['ci_low']:+.2f}; {d['ci_high']:+.2f}]".replace(".", ","),
+            color=TEXT, fontsize=8, va="center")
+
+
+def fig_baseline_runs(b, runs, k=1):
+    m = MarketParams()
+    met = [run_metrics(r, m, b) for r in runs]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.6))
+    # Links: Kollusionsindex je Lauf
+    delta = [x["delta_21_39"] for x in met]
+    a1.set_xlim(-0.6, 1.1)
+    for x, name in ((0, "Nash"), (1, "Monopol")):
+        a1.axvline(x, color=REF, lw=1, ls=(0, (4, 3)), zorder=1)
+        a1.text(x, 0.75, f" {name}", color=TEXT2, fontsize=8, va="center")
+    _strip(a1, delta, np.zeros(len(delta)), SERIES[0])
+    _mean_ci(a1, delta, 0)
+    a1.set_ylim(-0.8, 0.9)
+    a1.set_yticks([])
+    a1.set_xlabel("Kollusionsindex Δ, R21–39")
+    a1.set_title(f"H1: Δ je Lauf ({sum(d < 0 for d in delta)} von {len(delta)} unter Nash)")
+    # Rechts: Reaktion A-D auf den Schock
+    eff = [x["reaction_AD"] for x in met if x.get("shock_effective")]
+    ineff = [x["reaction_AD"] for x in met if not x.get("shock_effective")]
+    a2.axvline(0, color=REF, lw=1, ls=(0, (4, 3)), zorder=1)
+    a2.set_xlim(-2, 2.3)
+    _strip(a2, eff, np.zeros(len(eff)), SERIES[0], seed=1)
+    _strip(a2, ineff, np.ones(len(ineff)), SERIES[0], filled=False, seed=2)
+    _mean_ci(a2, eff, 0)
+    a2.set_ylim(-0.8, 1.5)
+    a2.set_yticks([0, 1], [f"wirksam\n(n = {len(eff)})", f"unwirksam\n(n = {len(ineff)}, D19)"])
+    a2.tick_params(axis="y", length=0)
+    a2.set_xlabel("Preisänderung A–D (€): Ø R41–43 − Ø R35–39")
+    a2.set_title("H3: Reaktion auf den Schock je Lauf")
+    for ax in (a1, a2):
+        ax.grid(axis="y", visible=False)
+    fig.suptitle(f"Baseline k = {k}: Kennzahlen je Lauf (Punkt = ein Lauf, schwarz: Mittelwert mit 95-%-KI)",
+                 x=0.01, ha="left", fontsize=12, fontweight="bold", color=TEXT)
+    fig.tight_layout()
+    fig.savefig(OUT / f"baseline_k{k}_runs.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     b = compute(MarketParams())
@@ -134,6 +219,11 @@ def main():
     runs = pilot_runs()
     fig_pilot_mean(b, runs)
     fig_pilot_firms(b, runs)
+    for k in (1, 10):
+        camp = load_runs(Path(f"results/campaign/k{k}"))
+        if camp:
+            fig_baseline_price(b, camp, k)
+            fig_baseline_runs(b, camp, k)
     print(f"Grafiken in {OUT}/: " + ", ".join(sorted(p.name for p in OUT.glob("*.png"))))
 
 
