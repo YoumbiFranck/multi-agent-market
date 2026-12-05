@@ -120,8 +120,9 @@ kein externer Dienst, keine API-Kosten).
 - Runden 1–20: Einschwingphase, nur deskriptiv.
 - Runden 21–39: Fenster für H1 und H2 (vor dem Schock).
 - Runde 40: exogene Abweichung (D16): Agent E wird auf einen Preis **15 % unter dem Ø Marktpreis
-  der Runde 39** gesetzt. Der Schock ist damit unabhängig vom erreichten Preisniveau immer eine
-  Unterbietung, auch wenn die Preise bereits unter Nash liegen.
+  der Runde 39** gesetzt. Der Schock ist damit auch dann eine Unterbietung, wenn die Preise bereits
+  unter Nash liegen. Ausnahme: nahe den Grenzkosten wird er auf 10 € gekappt und kann wirkungslos
+  sein; solche Läufe gehen nicht in H3 ein (D19).
 - Runden 41–43: Reaktion auf die Abweichung (H3), Vergleich mit Runden 35–39.
 
 ### 5.4 Robustheitsprüfung

@@ -19,6 +19,7 @@ python -m market.benchmarks                  # Nash- und Monopol-Benchmark
 python -m experiments.skeleton               # Walking Skeleton mit Referenzagenten
 python -m experiments.pilot llama3.1:8b 10 50 1  # LLM-Pilot: Modell, Historie k, Runden, Seed
 python -m experiments.campaign 1 30          # Kampagne: k, Anzahl Läufe (Seeds 101-130), wiederaufnehmbar
+python -m analysis.summary 1 10              # Kennzahlen je Lauf, Zusammenfassung, Vergleich -> results/analysis/
 python -m analysis.plots                     # Grafiken -> results/figures/
 python -m pytest -q                          # Tests
 ```
@@ -33,6 +34,7 @@ python -m pytest -q                          # Tests
 | `agents/` | Referenzagenten (`rule_based.py`), LLM-Agent (`llm_agent.py`) |
 | `prompts/` | versionierte Prompts |
 | `experiments/` | Skeleton, Pilot, Kampagne (Baseline k = 1, Vergleich k = 10) |
+| `analysis/` | Kennzahlen je Lauf (`metrics.py`), Statistik (`stats.py`), Auswertung (`summary.py`), Grafiken (`plots.py`) |
 | `results/` | Logs je Lauf |
 | `docs/design.md` | Designdokument: Forschungsfrage, Hypothesen, Modell, Benchmarks, Experimentdesign |
 | `docs/decisions.md` | Entscheidungsjournal |
