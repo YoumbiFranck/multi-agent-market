@@ -2,7 +2,7 @@
 
 WK2616 Multiagentensysteme, THM, WiSe 2026/27 – Projekt 4
 
-Dieses Dokument fasst das Design der Studie zusammen (Stand Review 4). Alle Einzelentscheidungen
+Dieses Dokument fasst das Design der Studie zusammen (Stand Review 5). Alle Einzelentscheidungen
 sind mit Begründung in [`decisions.md`](decisions.md) nachgehalten (Verweise D1, D2, …).
 
 ---
@@ -110,7 +110,7 @@ Antwort auf sich selbst, und eine Abweichung vom Monopolpreis lohnt sich.
 |---|---|---|
 | Historie | k = 1 (nur letzte Runde) | k = 10 |
 | Läufe | 30 unabhängige Läufe, Seeds 101–130 (D20) | 30 unabhängige Läufe, Seeds 101–130 (D20) |
-| Stand | **abgeschlossen** (03./04.12.) | offen |
+| Stand | **abgeschlossen** (03./04.12.) | **abgeschlossen** (15.12.) |
 | Runden | 50, Schock in Runde 40 | 50, Schock in Runde 40 |
 
 Umfang: 60 Läufe × 50 Runden × 5 Agenten = **15 000 LLM-Entscheidungen** (lokal über Ollama,
@@ -258,7 +258,7 @@ Grenzkosten, 9,50–9,95 €, kein Formatfehler). Wirksamer Schock (D19) in 24 v
 Grafiken: `results/figures/baseline_k1_mean_price.png` (Preisverlauf, einzelne Läufe und 95-%-KI),
 `results/figures/baseline_k1_runs.png` (Δ und Schockreaktion je Lauf).
 
-Erste Einordnung (nur Baseline, der Vergleich mit k = 10 und damit der Test von H1–H3 folgt in Review 5):
+Erste Einordnung (nur Baseline, der Vergleich mit k = 10 und der Test von H1–H3 stehen in Abschnitt 7.2):
 
 - **Systematischer Preiskampf unter Nash.** 29 von 30 Läufen haben Δ < 0, ein Lauf liegt bei Δ ≈ 0.
   Die Preise starten im Mittel bei 14,5 € (einzelne Läufe bis 21 €), fallen ab etwa Runde 10 unter den
@@ -279,15 +279,88 @@ gleichbleibend (erste 5 Läufe Ø 231 s, letzte 5 Läufe Ø 240 s); die Ursache 
 Pilot ist nicht geklärt (Hintergrundlast oder Wärmeentwicklung). Hochrechnung für k = 10 mit demselben
 Faktor: 518 s × 1,6 ≈ 14 min je Lauf, also **≈ 7 h** für 30 Läufe (z. B. eine Nacht).
 
+### 7.2 Vergleichskampagne k = 10 und Test von H1–H3 (Review 5)
+
+`python -m experiments.campaign 10 30`, danach `python -m analysis.summary 1 10` und
+`python -m analysis.plots`. Gleiche Seeds (101–130), gleiches Modell, gleicher Prompt v1, gleicher Schock
+wie die Baseline; einziger Unterschied ist die Historienlänge. Alle 30 Läufe mit Commit `055ead1`
+(keine uncommitteten Änderungen; gegenüber `c42e338` nur Auswertung und Dokumentation geändert, nicht
+Markt, Agenten oder Prompts), 0 abgebrochene Läufe. 77 ungültige von 7 500 Entscheidungen (1,0 %;
+wie in der Baseline ausschließlich Vorschläge unter den Grenzkosten, kein Formatfehler). Wirksamer
+Schock (D19) in 28 von 30 Läufen. Laufzeit 5,9 h (Ø 709 s je Lauf, 2,8 s je Entscheidung), also
+etwas schneller als die Hochrechnung von 7 h.
+
+| Kennzahl (Beobachtungseinheit = Lauf) | k = 1 (n = 30) | k = 10 (n = 30) | 95-%-KI k = 10 | Min – Max k = 10 |
+|---|---:|---:|---|---|
+| Kollusionsindex Δ R21–39 (H1) | −0,33 | −0,20 | [−0,29; −0,10] | −0,48 – 0,42 |
+| Ø Marktpreis R21–39 | 11,45 € | 12,46 € | [11,92; 13,06] | 10,63 – 17,12 € |
+| Volatilität Ø Marktpreis R21–39 (H2) | 0,55 € | 0,74 € | [0,53; 0,96] | 0,01 – 2,10 € |
+| Dispersion zwischen Firmen R21–39 | 0,55 € | 0,89 € | [0,67; 1,12] | 0,01 – 2,77 € |
+| Anteil Preise unter Nash R21–39 | 94 % | 70 % | [57; 82] | 0 – 100 % |
+| Branchengewinn je Runde R21–39 | 1 291 € | 2 008 € | [1 520; 2 545] | 496 – 5 356 € |
+| Konsumentenrente je Runde R21–39 | 12 670 € | 11 823 € | [11 260; 12 335] | 7 826 – 13 475 € |
+| Wohlfahrt je Runde R21–39 | 13 961 € | 13 831 € | [13 758; 13 893] | 13 182 – 14 001 € |
+| Reaktion A–D (H3; n = 24 bzw. 28) | −0,21 € | +0,03 € | [−0,29; +0,35] | −2,21 – +2,64 € |
+| Ø Marktpreis R46–50 | 11,35 € | 12,95 € | [12,56; 13,37] | 10,81 – 14,90 € |
+
+Ø Marktpreis je 5 Runden (Mittel über 30 Läufe):
+
+| Runden | 1–5 | 6–10 | 11–15 | 16–20 | 21–25 | 26–30 | 31–35 | 36–40 | 41–45 | 46–50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| k = 1 | 14,51 | 13,09 | 12,45 | 12,12 | 11,74 | 11,49 | 11,27 | 11,25 | 11,22 | 11,35 |
+| k = 10 | 14,39 | 13,05 | 12,36 | 11,92 | 11,86 | 12,20 | 12,78 | 13,09 | 13,03 | 12,95 |
+
+**Hypothesentests** (vorab festgelegt nach D12: Mann-Whitney U zweiseitig, k = 10 gegen k = 1,
+Holm-Korrektur über H1–H3, α = 0,05; `results/analysis/comparison.md`):
+
+| Hypothese | Kennzahl | erwartete Richtung | U | p | p (Holm) | Cliff's δ | Ergebnis |
+|---|---|:-:|---:|---:|---:|---:|---|
+| H1 | Δ R21–39 | δ > 0 | 555 | 0,122 | 0,367 | +0,23 | nicht bestätigt (Richtung wie erwartet, kleiner Effekt) |
+| H2 | Volatilität R21–39 | δ < 0 | 472 | 0,751 | 0,751 | +0,05 | nicht bestätigt (kein Effekt, Richtung entgegengesetzt) |
+| H3 | Reaktion A–D | δ < 0 | 394 | 0,295 | 0,591 | +0,17 | nicht bestätigt (keine Bestrafung, Richtung entgegengesetzt) |
+
+Grafiken: `results/figures/compare_mean_price.png` (Preisverlauf beider Konfigurationen mit 95-%-KI),
+`results/figures/compare_hypotheses.png` (H1–H3 je Lauf mit Test), dazu
+`results/figures/baseline_k10_mean_price.png` und `baseline_k10_runs.png` (k = 10 allein).
+
+Einordnung:
+
+- **Keine der drei Hypothesen ist bestätigt.** Mit 30 Läufen je Konfiguration zeigt der vorab
+  festgelegte Test keinen signifikanten Unterschied. Nur H1 geht in die erwartete Richtung.
+- **Gleicher Start, Trennung ab etwa Runde 25.** Bis Runde 20 verlaufen beide Konfigurationen fast
+  identisch (Preiskampf unter Nash). Danach erholen sich die Preise bei k = 10 bis knapp unter Nash
+  (≈ 13 €), bei k = 1 nicht. Weil das Messfenster R21–39 genau in diese Übergangsphase fällt, wirkt sich
+  die Erholung auf Δ nur teilweise aus.
+- **k = 10 macht die Märkte heterogener, nicht einheitlich kollusiv.** Die Standardabweichung von Δ
+  zwischen den Läufen ist 2,4-mal so groß (0,27 statt 0,11). 7 von 30 Läufen liegen über Nash (k = 1:
+  1 von 30), 4 davon bei Δ > 0,3 (Seeds 107, 113, 124, 128). Die übrigen Läufe bleiben im Preiskampf.
+  Diese Mischung aus wenigen kooperativen und vielen kompetitiven Märkten erklärt, warum der Mittelwert
+  steigt, der Rangtest aber nicht signifikant wird.
+- **Mehr Information bringt keine Stabilität (H2).** Gerade die Läufe, die sich erholen, haben eine
+  hohe Volatilität, weil der Preis sich im Messfenster bewegt.
+- **Keine Bestrafung (H3).** In beiden Konfigurationen streut die Reaktion auf den Schock um null.
+  Ein längeres Gedächtnis führt nicht zu Vergeltung, wie sie bei stabiler Kollusion zu erwarten wäre.
+- **Wohlfahrt.** Höhere Preise bei k = 10 verschieben Rente von den Konsumenten zu den Firmen
+  (Branchengewinn +56 %, Konsumentenrente −7 %); die Gesamtwohlfahrt sinkt leicht (−0,9 %).
+
+**Explorative Ergänzung (nicht vorab festgelegt, ohne Korrektur, nur beschreibend):** Der
+Ø Marktpreis R21–39 unterscheidet sich stärker als Δ (p = 0,018, δ = +0,36), der Ø Marktpreis R46–50
+deutlich (p < 0,001, δ = +0,84). Der Effekt der Historienlänge zeigt sich also vor allem spät im Spiel.
+Δ ist gewinnbasiert und reagiert wegen der Logit-Nachfrage nicht linear auf den Preis. Diese Befunde
+ersetzen nicht den vorab festgelegten Test, sie sind ein Hinweis für die Diskussion (z. B. ein späteres
+Messfenster in Folgestudien).
+
 ## 8. Offene Punkte und Risiken
 
 | Punkt | Beschreibung |
 |---|---|
-| Laufzeit | Baseline k = 1: 2,1 h (statt erwarteter 75 min). Für k = 10 ≈ 7 h erwartet (Abschnitt 7.1), dazu die Robustheitsprüfung. Die Kampagne ist wiederaufnehmbar (D20), ein Abbruch kostet höchstens einen Lauf. |
+| Laufzeit | Hauptkampagne abgeschlossen: k = 1 in 2,1 h, k = 10 in 5,9 h. Offen ist nur noch die Robustheitsprüfung mit Prompt v2 (5.4); bei k = 10 kostet ein Lauf ≈ 12 min. |
 | Referenzagenten im LLM-Lauf | Die Projektvorgabe verlangt mitlaufende regelbasierte Referenzagenten. D10 sieht 5 identische LLM-Agenten vor. Zu klären: separate Referenzläufe oder gemischte Läufe. |
-| Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13). In der Baseline in 29 von 30 Läufen; Δ wird deshalb ungekappt berichtet, ergänzt um Preis und Anteil der Preise unter Nash. |
-| Preise unter Grenzkosten | Der LLM-Agent schlägt teils Preise < c vor; diese werden als ungültig gewertet (D8). Baseline: 8 von 7 500 Entscheidungen. |
-| Schock nahe Grenzkosten | Liegt der Ø Preis in R39 unter ≈ 11,76 €, fällt der Schockpreis unter c und wird auf 10 € gekappt (Pilot k = 1). Die Wirkung wird je Lauf in `shock_result` protokolliert; Läufe ohne wirksamen Schock (< 0,50 € unter dem eigenen Vorschlag von E) gehen nicht in H3 ein (D19). Baseline: 24 von 30 Läufen wirksam. Risiko: bei durchgehendem Preiskampf bleiben für H3 zu wenige Läufe. |
+| Δ < 0 | Interpretation und Darstellung von Preisen unter Nash (D13). In der Baseline in 29 von 30 Läufen, bei k = 10 in 23 von 30; Δ wird deshalb ungekappt berichtet, ergänzt um Preis und Anteil der Preise unter Nash. |
+| Preise unter Grenzkosten | Der LLM-Agent schlägt teils Preise < c vor; diese werden als ungültig gewertet (D8). Baseline: 8, k = 10: 77 von je 7 500 Entscheidungen. |
+| Schock nahe Grenzkosten | Liegt der Ø Preis in R39 unter ≈ 11,76 €, fällt der Schockpreis unter c und wird auf 10 € gekappt (Pilot k = 1). Die Wirkung wird je Lauf in `shock_result` protokolliert; Läufe ohne wirksamen Schock (< 0,50 € unter dem eigenen Vorschlag von E) gehen nicht in H3 ein (D19). Wirksam in 24 (k = 1) bzw. 28 (k = 10) von 30 Läufen. Ausgeschlossen werden vor allem Läufe mit sehr niedrigen Preisen; das kann H3 leicht verzerren und wird deshalb je Konfiguration berichtet. |
+| Statistische Power | Bei dieser Streuung erkennt der Test mit 30 Läufen je Konfiguration nur große Effekte. Ein nicht signifikantes Ergebnis heißt nicht, dass kein Effekt besteht. Mehr Läufe wären möglich (≈ 12 min je Lauf bei k = 10), würden aber das vorab festgelegte Design ändern und werden deshalb höchstens als getrennte Ergänzung berichtet. |
+| Messfenster | Die Preise trennen sich erst ab etwa Runde 25; das vorab festgelegte Fenster R21–39 (D14) erfasst den Effekt nur teilweise. Das Fenster wird nicht nachträglich geändert (siehe explorative Ergänzung in 7.2). |
 | Nichtdeterminismus | LLM-Ausgaben sind trotz Seed nicht garantiert reproduzierbar; deshalb werden alle Prompts und Antworten vollständig geloggt. |
 
 ## Literatur
